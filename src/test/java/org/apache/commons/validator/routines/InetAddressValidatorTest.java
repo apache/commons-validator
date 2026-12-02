@@ -160,6 +160,9 @@ class InetAddressValidatorTest {
         assertFalse(validator.isValidInet6Address("1:2:3::4:5::7:8"), "IPV6 1:2:3::4:5::7:8 should be invalid"); // Double "::"
         assertFalse(validator.isValidInet6Address("12345::6:7:8"), "IPV6 12345::6:7:8 should be invalid");
         assertFalse(validator.isValidInet6Address("1:2:3:4:5:6:7:+8"), "IPV6 1:2:3:4:5:6:7:+8 should be invalid"); // signed hex group
+        assertFalse(validator.isValidInet6Address("1:2:3:4:5:6:7: "), "IPV6 with a whitespace-only group should be invalid");
+        assertFalse(validator.isValidInet6Address("1:2:3:4:5:6: :8"), "IPV6 with an embedded whitespace-only group should be invalid");
+        assertFalse(validator.isValidInet6Address("1:2:3:4:5:6:7:\t"), "IPV6 with a tab-only group should be invalid");
         assertFalse(validator.isValidInet6Address("fe80::+1"), "IPV6 fe80::+1 should be invalid"); // signed hex group
         assertFalse(validator.isValidInet6Address("::+f"), "IPV6 ::+f should be invalid"); // signed hex group
         assertFalse(validator.isValidInet6Address("１２３４::"), "IPV6 with fullwidth digits should be invalid"); // non-ASCII hex group
