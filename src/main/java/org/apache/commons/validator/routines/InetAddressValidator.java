@@ -183,7 +183,7 @@ public class InetAddressValidator implements Serializable {
         int emptyOctets = 0; // consecutive empty chunks
         for (int index = 0; index < octets.length; index++) {
             final String octet = octets[index];
-            if (GenericValidator.isBlankOrNull(octet)) {
+            if (octet.isEmpty()) {
                 emptyOctets++;
                 if (emptyOctets > 1) {
                     return false;
