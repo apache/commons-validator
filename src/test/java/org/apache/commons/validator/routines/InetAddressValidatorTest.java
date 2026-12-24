@@ -47,6 +47,9 @@ class InetAddressValidatorTest {
         assertFalse(validator.isValid("23.64.12"), "IP with three groups should be invalid");
         assertFalse(validator.isValid("26.34.23.77.234"), "IP with five groups should be invalid");
         assertFalse(validator.isValidInet6Address(""), "IP empty string should be invalid"); // empty string
+        assertFalse(validator.isValid(null), "IP null should be invalid");
+        assertFalse(validator.isValidInet4Address(null), "IPv4 null should be invalid");
+        assertFalse(validator.isValidInet6Address(null), "IPv6 null should be invalid");
     }
 
     /**

@@ -132,6 +132,9 @@ public class InetAddressValidator implements Serializable {
      * @since 1.4.1
      */
     public boolean isValidInet6Address(String inet6Address) {
+        if (inet6Address == null) {
+            return false;
+        }
         String[] parts;
         // remove prefix size. This will appear after the zone id (if any)
         parts = inet6Address.split("/", -1);
