@@ -604,4 +604,13 @@ public class EmailValidatorTest {
         final EmailValidator val = new EmailValidator(true, false, DomainValidator.getInstance(true, items));
         assertTrue(val.isValidDomain("test.local"));
     }
+
+    @Test
+    void testQuotedUserEscapedBackslashAndQuote() {
+        assertFalse(validator.isValid("\"foo\\\"@example.com"));
+        assertFalse(validator.isValid("\"\\\"@example.com"));
+        assertTrue(validator.isValid("\"foo\\\\\"@example.com"));
+        assertTrue(validator.isValid("\"foo\\\"bar\"@example.com"));
+        assertTrue(validator.isValid("\"foo\\\\\\\"bar\"@example.com"));
+    }
 }

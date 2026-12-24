@@ -38,7 +38,7 @@ public class EmailValidator implements Serializable {
 
     private static final String SPECIAL_CHARS = "\\p{Cc}\\(\\)<>@,;:'\\\\\\\"\\.\\[\\]";
     private static final String VALID_CHARS = "(\\\\[^\\p{Cc}])|[^\\s" + SPECIAL_CHARS + "]";
-    private static final String QUOTED_USER = "(\"(\\\\\"|[^\"\\p{Cc}])*\")";
+    private static final String QUOTED_USER = "(\"(\\\\[^\\p{Cc}]|[^\"\\\\\\p{Cc}])*\")";
     private static final String WORD = "((" + VALID_CHARS + "|')+|" + QUOTED_USER + ")";
 
     private static final String EMAIL_REGEX = "^(.+)@(\\S+)$";
