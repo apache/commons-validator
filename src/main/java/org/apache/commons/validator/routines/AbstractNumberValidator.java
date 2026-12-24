@@ -283,9 +283,6 @@ public abstract class AbstractNumberValidator extends AbstractFormatValidator {
      * @return {@code true} if the value is less than or equal to the maximum.
      */
     public boolean maxValue(final Number value, final Number max) {
-        if (isAllowFractions()) {
-            return value.doubleValue() <= max.doubleValue();
-        }
         return isFinite(value) && isFinite(max) ? compareTo(value, max) <= 0 : value.doubleValue() <= max.doubleValue();
     }
 
@@ -303,9 +300,6 @@ public abstract class AbstractNumberValidator extends AbstractFormatValidator {
      * @return {@code true} if the value is greater than or equal to the minimum.
      */
     public boolean minValue(final Number value, final Number min) {
-        if (isAllowFractions()) {
-            return value.doubleValue() >= min.doubleValue();
-        }
         return isFinite(value) && isFinite(min) ? compareTo(value, min) >= 0 : value.doubleValue() >= min.doubleValue();
     }
 
