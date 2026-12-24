@@ -23,7 +23,6 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Locale;
 import java.util.TimeZone;
-import java.util.concurrent.TimeUnit;
 
 import org.apache.commons.validator.GenericValidator;
 
@@ -38,9 +37,6 @@ import org.apache.commons.validator.GenericValidator;
 public abstract class AbstractCalendarValidator extends AbstractFormatValidator {
 
     private static final long serialVersionUID = -1410008585975827379L;
-
-    /** Number of milliseconds in a week, beyond which two instants cannot share a week. */
-    private static final long MILLIS_PER_WEEK = TimeUnit.DAYS.toMillis(7);
 
     /**
      * The date style to use for Locale validation.
@@ -219,12 +215,9 @@ public abstract class AbstractCalendarValidator extends AbstractFormatValidator 
     }
 
     /**
-     * Compares the week two calendars fall in, ordering by the actual week rather than by the
-     * {@code WEEK_OF_YEAR} or {@code WEEK_OF_MONTH} number alone. Those numbers repeat across the
-     * boundaries they reset on (for example 31 December may be week 1 of the following year, and
-     * the first week of a month can hold days carried over from the previous month), so the gap
-     * between the two instants is checked first: dates a week or more apart are always in different
-     * weeks, and nearer dates share a week only when the week number also matches.
+     * Compares the week two calendars fall in, ordering by week-year and week-of-year for
+     * {@code Calendar.WEEK_OF_YEAR}, or by year, month, and week-of-month for
+     * {@code Calendar.WEEK_OF_MONTH}.
      *
      * @param value The Calendar value.
      * @param compare The {@link Calendar} to check the value against.
@@ -232,11 +225,24 @@ public abstract class AbstractCalendarValidator extends AbstractFormatValidator 
      * @return Zero if both calendars are in the same week, -1 or +1 otherwise.
      */
     private int compareWeek(final Calendar value, final Calendar compare, final int field) {
-        final long millis = value.getTimeInMillis() - compare.getTimeInMillis();
-        if (Math.abs(millis) >= MILLIS_PER_WEEK || calculateCompareResult(value, compare, field) != 0) {
-            return Long.signum(millis);
+        if (field == Calendar.WEEK_OF_YEAR && value.isWeekDateSupported() && compare.isWeekDateSupported()) {
+            final int yearDiff = Integer.compare(value.getWeekYear(), compare.getWeekYear());
+            if (yearDiff != 0) {
+                return yearDiff;
+            }
+            return calculateCompareResult(value, compare, Calendar.WEEK_OF_YEAR);
         }
-        return 0;
+        int result = calculateCompareResult(value, compare, Calendar.YEAR);
+        if (result != 0) {
+            return result;
+        }
+        if (field == Calendar.WEEK_OF_MONTH) {
+            result = calculateCompareResult(value, compare, Calendar.MONTH);
+            if (result != 0) {
+                return result;
+            }
+        }
+        return calculateCompareResult(value, compare, field);
     }
 
     /**
