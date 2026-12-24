@@ -279,6 +279,21 @@ class CalendarValidatorTest extends AbstractCalendarValidatorTest {
     }
 
     /**
+     * Test compareWeeks() and WEEK_OF_MONTH during a 169-hour DST fall-back week.
+     */
+    @Test
+    @DefaultLocale(country = "US", language = "en")
+    void testCompareWeeksDuringDstFallBackWeek() {
+        final TimeZone ny = TimeZone.getTimeZone("America/New_York");
+        // Sun Nov 5 2023 (DST ends, 25-hour day) 00:00:00 to Sat Nov 11 2023 23:59:59 is 168h 59m 59s in the same week
+        final Calendar weekStart = createCalendar(ny, 20231105, 0);
+        final Calendar weekEnd = createCalendar(ny, 20231111, 235959);
+        assertEquals(0, calValidator.compareWeeks(weekStart, weekEnd), "DST fall-back week start and end should match for WEEK_OF_YEAR");
+        assertEquals(0, calValidator.compare(weekStart, weekEnd, Calendar.WEEK_OF_MONTH),
+                "DST fall-back week start and end should match for WEEK_OF_MONTH");
+    }
+
+    /**
      * Test Date/Time style Validator (there isn't an implementation for this)
      */
     @Test
