@@ -138,6 +138,22 @@ class FloatValidatorTest extends AbstractNumberValidatorTest {
         assertFalse(validator.maxValue(Float.NaN, 20), "maxValue() NaN");
     }
 
+    @Test
+    void testFloatNumberRangeExactBound() {
+        final FloatValidator validator = FloatValidator.getInstance();
+        final long maxExactDoubleInt = 1L << 53;
+        final Float value = Float.valueOf(maxExactDoubleInt);
+        final java.math.BigInteger above = java.math.BigInteger.valueOf(maxExactDoubleInt).add(java.math.BigInteger.ONE);
+        final java.math.BigDecimal justBelow = java.math.BigDecimal.valueOf(maxExactDoubleInt).subtract(java.math.BigDecimal.valueOf(0.5));
+
+        assertFalse(validator.minValue(value, above));
+        assertFalse(validator.maxValue(value, justBelow));
+        assertFalse(validator.isInRange(value, above, above.add(java.math.BigInteger.ONE)));
+        assertFalse(validator.maxValue(Float.valueOf(1.0f), new java.math.BigDecimal("0.99999999999999999")));
+        assertFalse(validator.minValue(Float.valueOf(1.0f), new java.math.BigDecimal("1.00000000000000001")));
+        assertFalse(validator.maxValue(Float.valueOf(0x1.0p63f), Long.valueOf(Long.MAX_VALUE)));
+    }
+
     /**
      * Test Float validation for values too small to handle. (slightly different from max/min which are the largest +ve/-ve
      */
