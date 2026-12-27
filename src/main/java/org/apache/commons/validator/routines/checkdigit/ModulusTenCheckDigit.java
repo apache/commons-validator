@@ -167,6 +167,9 @@ public final class ModulusTenCheckDigit extends ModulusCheckDigit {
      * @param sumWeightedDigits {@code true} if sum the digits of the weighted value
      */
     public ModulusTenCheckDigit(final int[] positionWeight, final boolean useRightPos, final boolean sumWeightedDigits) {
+        if (positionWeight.length == 0) {
+            throw new IllegalArgumentException("positionWeight must not be empty");
+        }
         this.positionWeight = Arrays.copyOf(positionWeight, positionWeight.length);
         this.useRightPos = useRightPos;
         this.sumWeightedDigits = sumWeightedDigits;
