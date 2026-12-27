@@ -96,7 +96,17 @@ public class IBANValidator {
          * @param regexWithCC The regex to use to check the format, the regex MUST start with the country code.
          */
         public Validator(final String countryCode, final int ibanLength, final String regexWithCC) {
-            this(countryCode, ibanLength, regexWithCC.substring(countryCode.length()), new String[] {});
+            this(countryCode, ibanLength, removeCountryCode(countryCode, regexWithCC), new String[] {});
+        }
+
+        private static String removeCountryCode(final String countryCode, final String regexWithCC) {
+            if (countryCode == null || !(countryCode.length() == 2 && Character.isUpperCase(countryCode.charAt(0)) && Character.isUpperCase(countryCode.charAt(1)))) {
+                throw new IllegalArgumentException("Invalid country Code; must be exactly 2 upper-case characters");
+            }
+            if (regexWithCC == null || !regexWithCC.startsWith(countryCode)) {
+                throw new IllegalArgumentException("The regex must start with the country code");
+            }
+            return regexWithCC.substring(countryCode.length());
         }
 
         /**
@@ -364,7 +374,7 @@ public class IBANValidator {
      * Installs a validator. Will replace any existing entry which has the same countryCode.
      *
      * @param countryCode The country code.
-     * @param length      The length of the IBAN. Must be &ge; 8 and &le; 32. If the length is &lt; 0, the validator is removed, and the format is not used.
+     * @param length      The length of the IBAN. Must be &ge; 8 and &le; 34. If the length is &lt; 0, the validator is removed, and the format is not used.
      * @param format      The format of the IBAN (as a regular expression).
      * @return The previous Validator, or {@code null} if there was none.
      * @throws IllegalArgumentException if there is a problem.

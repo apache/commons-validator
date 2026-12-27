@@ -558,4 +558,17 @@ class IBANValidatorTest {
         }
         assertTrue(allPatterns.isEmpty(), "Unrecognized patterns: " + allPatterns + " for" + countryInfo);
     }
+
+    @Test
+    void testSetValidatorRejectsFormatWithoutCountryCode() {
+        final IBANValidator validator = new IBANValidator();
+        final IllegalArgumentException thrown = assertThrows(IllegalArgumentException.class, () -> validator.setValidator("GB", 15, "G"));
+        assertEquals("The regex must start with the country code", thrown.getMessage());
+    }
+
+    @Test
+    void testSetValidatorAcceptsMaximumLength() {
+        final IBANValidator validator = new IBANValidator();
+        assertNotNull(validator.setValidator("GB", 34, "GB\\d{32}"));
+    }
 }
