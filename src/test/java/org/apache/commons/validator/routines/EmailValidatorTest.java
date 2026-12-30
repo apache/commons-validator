@@ -19,9 +19,12 @@ package org.apache.commons.validator.routines;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import org.apache.commons.validator.ResultPair;
@@ -603,5 +606,15 @@ public class EmailValidatorTest {
         items.add(new DomainValidator.Item(DomainValidator.ArrayType.GENERIC_PLUS, "local"));
         final EmailValidator val = new EmailValidator(true, false, DomainValidator.getInstance(true, items));
         assertTrue(val.isValidDomain("test.local"));
+    }
+
+    @Test
+    void testManyAtSignsIsNotSlow() {
+        final char[] atSigns = new char[250_000];
+        Arrays.fill(atSigns, '@');
+        final String email = String.valueOf(atSigns) + " ";
+        assertTimeoutPreemptively(Duration.ofSeconds(10), () -> assertFalse(validator.isValid(email)));
+        assertTrue(validator.isValid("\"joe@home\"@apache.org"));
+        assertFalse(validator.isValid("joe@apache.org@"));
     }
 }
